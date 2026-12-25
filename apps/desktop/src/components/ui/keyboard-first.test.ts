@@ -2,12 +2,15 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { $touchPointer } from '@/lib/touch-interaction'
+
 import { onReleaseTypingFocus, releaseTypingFocus, usePointerQuiet } from './keyboard-first'
 
 const move = () => act(() => void window.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })))
 const scroll = () => act(() => void window.dispatchEvent(new WheelEvent('wheel', { bubbles: true })))
 
 afterEach(() => {
+  $touchPointer.set(false)
   vi.restoreAllMocks()
 })
 
@@ -33,6 +36,19 @@ describe('usePointerQuiet', () => {
     const { result } = renderHook(() => usePointerQuiet())
 
     scroll()
+    expect(result.current).toBe(false)
+  })
+
+  it('keeps lists interactive on touch layouts and restores the guard for fine pointers', () => {
+    $touchPointer.set(true)
+    const { result } = renderHook(() => usePointerQuiet())
+
+    expect(result.current).toBe(false)
+
+    act(() => $touchPointer.set(false))
+    expect(result.current).toBe(true)
+
+    move()
     expect(result.current).toBe(false)
   })
 })

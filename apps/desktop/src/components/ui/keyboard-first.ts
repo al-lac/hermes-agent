@@ -1,4 +1,7 @@
+import { useStore } from '@nanostores/react'
 import { useEffect, useState } from 'react'
+
+import { $touchPointer } from '@/lib/touch-interaction'
 
 /**
  * KEYBOARD-FIRST OVERLAYS — the shared contract for anything you open with a
@@ -20,8 +23,8 @@ const RELEASE_EVENT = 'hermes:release-typing-focus'
  * intent, stealing the row the user typed toward. Nothing about that came from
  * the user.
  *
- * So the pointer stays inert until it actually MOVES (or scrolls, which is also
- * a hand on the mouse). One real movement hands hover back for the rest of the
+ * So on fine-pointer layouts, the pointer stays inert until it MOVES (or scrolls,
+ * which is also a hand on the mouse). One real movement hands hover back for the rest of the
  * overlay's life. Spread the result as `pointer-events-none` on the list — the
  * blunt instrument is the right one here, because it suppresses the synthetic
  * enter events at the source rather than racing them.
@@ -30,6 +33,7 @@ const RELEASE_EVENT = 'hermes:release-typing-focus'
  * knowledge of whether a hotkey or a click opened it.
  */
 export function usePointerQuiet(): boolean {
+  const touchPointer = useStore($touchPointer)
   const [quiet, setQuiet] = useState(true)
 
   useEffect(() => {
@@ -45,7 +49,7 @@ export function usePointerQuiet(): boolean {
     }
   }, [])
 
-  return quiet
+  return quiet && !touchPointer
 }
 
 /**
